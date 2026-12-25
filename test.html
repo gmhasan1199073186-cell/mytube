@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyTube Test</title>
+  <style>
+    body { margin:0; background:#0f0f0f; color:#fff; font-family:sans-serif; padding:16px; }
+    .card { background:#1e1e1e; border:1px solid #333; border-radius:10px; padding:14px; margin-top:12px; }
+    button { background:#f00; color:#fff; border:0; padding:10px 14px; border-radius:8px; }
+  </style>
+</head>
+<body>
+  <h2>MyTube Card Test</h2>
+  <div id="box"></div>
+  <script>
+    try {
+      var list = [
+        { title: 'Big Buck Bunny (Demo)', ch: 'Blender Studio' },
+        { title: 'Quick Clip #Short', ch: 'MyTube Shorts' }
+      ];
+      document.getElementById('box').innerHTML = list.map(function(v){
+        return '<div class="card"><b>' + v.title + '</b><div>' + v.ch + '</div></div>';
+      }).join('');
+    } catch (e) {
+      document.body.innerHTML += '<pre style="color:#f66">' + e.message + '</pre>';
+    }
+  </script>
+</body>
+</html>
