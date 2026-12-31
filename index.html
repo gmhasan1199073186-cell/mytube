@@ -1,463 +1,218 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MyTube</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #0f0f0f;
-            --header-bg: #0f0f0f;
-            --sidebar-bg: #0f0f0f;
-            --card-bg: #1f1f1f;
-            --modal-bg: #212121;
-            --text-color: #f1f1f1;
-            --text-secondary: #aaa;
-            --primary-red: #ff0000;
-            --hover-bg: #272727;
-            --border-color: #303030;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyTube</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f0f0f; color: #f1f1f1; }
+    header { position: sticky; top: 0; z-index: 100; background: #0f0f0f; border-bottom: 1px solid #272727; height: 56px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .logo { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 18px; cursor: pointer; white-space: nowrap; }
+    .logo span { background: #ff0000; color: #fff; padding: 2px 7px; border-radius: 6px; font-size: 13px; }
+    .search-box { flex: 1; max-width: 420px; display: flex; }
+    .search-box input { flex: 1; background: #121212; border: 1px solid #303030; color: #fff; padding: 7px 12px; border-radius: 20px 0 0 20px; outline: none; min-width: 0; }
+    .search-box button { background: #222; border: 1px solid #303030; border-left: 0; color: #fff; padding: 7px 14px; border-radius: 0 20px 20px 0; cursor: pointer; }
+    .create-btn { background: #272727; color: #fff; border: 0; padding: 7px 12px; border-radius: 18px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .create-btn:hover { background: #3a3a3a; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Roboto', 'Segoe UI', sans-serif;
-        }
+    .layout { display: flex; min-height: calc(100vh - 56px); }
+    nav { width: 170px; border-right: 1px solid #272727; padding: 10px 8px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn { background: none; border: 0; color: #ddd; text-align: left; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 14px; }
+    .nav-btn:hover, .nav-btn.active { background: #272727; color: #fff; font-weight: 600; }
 
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            overflow-x: hidden;
-        }
+    main { flex: 1; padding: 12px; min-width: 0; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; }
+    .chip { background: #272727; color: #fff; border: 0; padding: 6px 14px; border-radius: 16px; cursor: pointer; white-space: nowrap; font-size: 13px; }
+    .chip.active { background: #fff; color: #000; font-weight: 600; }
 
-        /* Header Navigation */
-        header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 56px;
-            background-color: var(--header-bg);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 16px;
-            z-index: 1000;
-            border-bottom: 1px solid var(--border-color);
-        }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .grid.shorts { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .card { background: #181818; border: 1px solid #272727; border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform .15s; }
+    .card:active { transform: scale(0.98); }
+    .thumb { width: 100%; aspect-ratio: 16/9; background: #222; object-fit: cover; display: block; }
+    .thumb.short { aspect-ratio: 9/16; }
+    .meta { padding: 10px; }
+    .title { font-size: 14px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+    .sub { font-size: 12px; color: #aaa; }
 
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #1e1e1e; border: 1px solid #333; border-radius: 14px; width: 100%; max-width: 380px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .modal input, .modal select { background: #111; border: 1px solid #444; color: #fff; padding: 10px; border-radius: 8px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+    .btn-red { background: #ff0000; color: #fff; border: 0; padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .btn-gray { background: #333; color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
 
-        .menu-btn {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 18px;
-            cursor: pointer;
-            padding: 8px;
-            border-radius: 50%;
-        }
-
-        .menu-btn:hover { background-color: var(--hover-bg); }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: white;
-            font-size: 20px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            cursor: pointer;
-        }
-
-        .logo i { color: var(--primary-red); font-size: 26px; }
-
-        .header-center {
-            display: flex;
-            align-items: center;
-            width: 40%;
-            max-width: 600px;
-        }
-
-        .search-box {
-            display: flex;
-            width: 100%;
-        }
-
-        .search-box input {
-            width: 100%;
-            padding: 8px 16px;
-            background-color: #121212;
-            border: 1px solid var(--border-color);
-            border-radius: 40px 0 0 40px;
-            color: white;
-            font-size: 15px;
-            outline: none;
-        }
-
-        .search-box button {
-            padding: 8px 20px;
-            background-color: #222;
-            border: 1px solid var(--border-color);
-            border-left: none;
-            border-radius: 0 40px 40px 0;
-            color: white;
-            cursor: pointer;
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            position: relative;
-        }
-
-        .upload-btn {
-            background-color: var(--hover-bg);
-            border: 1px solid var(--border-color);
-            color: white;
-            padding: 6px 14px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            font-weight: 500;
-        }
-
-        .upload-btn:hover { background-color: #383838; }
-
-        .user-avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background-color: var(--primary-red);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            cursor: pointer;
-            overflow: hidden;
-            flex-shrink: 0;
-        }
-
-        .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
-
-        /* Profile Dropdown Menu */
-        .profile-dropdown {
-            display: none;
-            position: absolute;
-            top: 50px;
-            right: 0;
-            width: 260px;
-            background-color: var(--modal-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-            padding: 12px 0;
-            z-index: 2000;
-        }
-
-        .profile-dropdown.active { display: block; }
-
-        .dropdown-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 16px 12px 16px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 12px 16px;
-            color: white;
-            text-decoration: none;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .dropdown-item:hover { background-color: var(--hover-bg); }
-
-        /* Container & Sidebar */
-        .container { display: flex; margin-top: 56px; }
-
-        aside {
-            width: 240px;
-            background-color: var(--sidebar-bg);
-            height: calc(100vh - 56px);
-            position: fixed;
-            top: 56px;
-            left: 0;
-            padding: 12px 0;
-            overflow-y: auto;
-            transition: transform 0.2s ease;
-        }
-
-        aside.collapsed { transform: translateX(-240px); }
-
-        .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 24px;
-            padding: 10px 24px;
-            color: var(--text-color);
-            text-decoration: none;
-            font-size: 14px;
-            border-radius: 10px;
-            margin: 0 12px;
-            cursor: pointer;
-        }
-
-        .nav-link:hover, .nav-link.active { background-color: var(--hover-bg); }
-
-        .divider { height: 1px; background-color: var(--border-color); margin: 12px 0; }
-
-        main {
-            margin-left: 240px;
-            padding: 20px;
-            width: calc(100% - 240px);
-            min-height: calc(100vh - 56px);
-            transition: margin-left 0.2s ease, width 0.2s ease;
-        }
-
-        main.expanded {
-            margin-left: 0;
-            width: 100%;
-        }
-
-        /* Categories Chips */
-        .categories { display: flex; gap: 12px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
-        .chip { background-color: var(--hover-bg); padding: 6px 14px; border-radius: 8px; font-size: 14px; border: none; color: white; cursor: pointer; white-space: nowrap; }
-        .chip:hover { background-color: #383838; }
-        .chip.active { background-color: white; color: black; font-weight: 500; }
-
-        /* Video Grid Layout */
-        .video-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 20px 16px;
-        }
-
-        .video-card { cursor: pointer; }
-
-        .thumbnail-container {
-            position: relative;
-            width: 100%;
-            padding-top: 56.25%;
-            border-radius: 12px;
-            overflow: hidden;
-            background-color: #222;
-        }
-
-        .thumbnail-container img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
-        .video-card:hover .thumbnail-container img { transform: scale(1.03); }
-
-        .duration-badge {
-            position: absolute; bottom: 8px; right: 8px;
-            background-color: rgba(0,0,0,0.85); color: white;
-            font-size: 12px; padding: 2px 6px; border-radius: 4px;
-        }
-
-        .video-details { display: flex; gap: 12px; margin-top: 12px; }
-        .channel-img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background-color: #333; }
-        .video-info h3 { font-size: 15px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .video-info p { font-size: 13px; color: var(--text-secondary); }
-
-        /* Watch Page */
-        .watch-page { display: none; grid-template-columns: 1fr 360px; gap: 24px; }
-        .player-wrapper { width: 100%; aspect-ratio: 16 / 9; background-color: black; border-radius: 12px; overflow: hidden; }
-        .player-wrapper video { width: 100%; height: 100%; }
-        .watch-title { font-size: 20px; margin-top: 12px; font-weight: 600; }
-        .watch-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
-        .channel-meta { display: flex; align-items: center; gap: 12px; }
-        .action-btns { display: flex; align-items: center; gap: 8px; }
-        .subscribe-btn { background-color: white; color: black; border: none; padding: 8px 18px; border-radius: 20px; font-weight: 600; cursor: pointer; }
-        .subscribe-btn.subscribed { background-color: var(--hover-bg); color: white; }
-        .btn-action { background-color: var(--hover-bg); border: none; color: white; padding: 8px 16px; border-radius: 20px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
-        .btn-action:hover { background-color: #383838; }
-        .btn-action.active { color: #3ea6ff; }
-
-        .video-description-box {
-            margin-top: 12px;
-            background-color: var(--card-bg);
-            padding: 12px 14px;
-            border-radius: 10px;
-            font-size: 14px;
-            color: #ddd;
-            line-height: 1.5;
-        }
-
-        /* Comments Section */
-        .comments-section { margin-top: 24px; }
-        .add-comment { display: flex; gap: 12px; margin-top: 16px; align-items: center; }
-        .add-comment input { width: 100%; background: none; border: none; border-bottom: 1px solid var(--border-color); color: white; padding: 8px 0; outline: none; font-size: 14px; }
-        .add-comment input:focus { border-bottom-color: white; }
-        .comment-list { margin-top: 20px; display: flex; flex-direction: column; gap: 16px; }
-        .comment-item { display: flex; gap: 12px; }
-        .comment-body h4 { font-size: 13px; margin-bottom: 4px; }
-        .comment-body h4 span { color: var(--text-secondary); font-weight: 400; font-size: 12px; margin-left: 6px; }
-        .comment-body p { font-size: 14px; color: #e1e1e1; }
-
-        /* Suggested Videos */
-        .suggested-list { display: flex; flex-direction: column; gap: 12px; }
-        .suggested-card { display: flex; gap: 10px; cursor: pointer; }
-        .suggested-thumb { width: 168px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; flex-shrink: 0; position: relative; background: #222; }
-        .suggested-thumb img { width: 100%; height: 100%; object-fit: cover; }
-        .suggested-info h4 { font-size: 14px; line-height: 1.3; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .suggested-info p { font-size: 12px; color: var(--text-secondary); }
-
-        /* Profile & Channel Page */
-        .profile-page { display: none; }
-        .channel-banner { width: 100%; height: 160px; background: linear-gradient(90deg, #1f1c2c, #928dab); border-radius: 12px; }
-        .channel-header { display: flex; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
-        .channel-avatar-lg { width: 80px; height: 80px; border-radius: 50%; background-color: var(--primary-red); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; overflow: hidden; flex-shrink: 0; }
-        .channel-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
-        .channel-tabs { display: flex; gap: 24px; margin: 16px 0; border-bottom: 1px solid var(--border-color); }
-        .tab-btn { padding: 12px 0; color: var(--text-secondary); background: none; border: none; font-size: 15px; cursor: pointer; border-bottom: 2px solid transparent; }
-        .tab-btn.active { color: white; border-bottom-color: white; font-weight: 600; }
-
-        /* Modals */
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.75); z-index: 3000; justify-content: center; align-items: center; padding: 16px; }
-        .modal.active { display: flex; }
-        .modal-content { background-color: var(--modal-bg); border-radius: 12px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; padding: 24px; position: relative; border: 1px solid var(--border-color); }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .close-modal { background: none; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; }
-        .form-group { margin-bottom: 16px; }
-        .form-group label { display: block; margin-bottom: 6px; font-size: 14px; color: var(--text-secondary); }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; background-color: #121212; border: 1px solid var(--border-color); border-radius: 6px; color: white; outline: none; font-size: 14px; }
-        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: #666; }
-        .submit-btn { width: 100%; background-color: var(--primary-red); color: white; border: none; padding: 11px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 15px; }
-        .submit-btn:hover { background-color: #cc0000; }
-
-        .thumb-preview {
-            margin-top: 8px;
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            border-radius: 8px;
-            object-fit: cover;
-            display: none;
-            border: 1px solid var(--border-color);
-        }
-
-        .empty-state {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 40px 20px;
-            color: var(--text-secondary);
-        }
-
-        @media (max-width: 900px) {
-            aside { transform: translateX(-240px); }
-            aside.mobile-open { transform: translateX(0); z-index: 999; }
-            main { margin-left: 0; width: 100%; }
-            .watch-page { grid-template-columns: 1fr; }
-        }
-    </style>
+    @media (max-width: 680px) {
+      .layout { flex-direction: column; }
+      nav { width: 100%; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid #272727; }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- Header Navigation -->
-    <header>
-        <div class="header-left">
-            <button class="menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
-            <div class="logo" onclick="showHomeView()">
-                <i class="fa-brands fa-youtube"></i>
-                <span>MyTube</span>
-            </div>
+  <header>
+    <div class="logo" id="logoBtn"><span>▶</span> MyTube</div>
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="Search..." />
+      <button id="searchBtn">🔍</button>
+    </div>
+    <button class="create-btn" id="openUploadBtn">+ Create</button>
+  </header>
+
+  <div class="layout">
+    <nav>
+      <button class="nav-btn active" data-tab="home">🏠 Home</button>
+      <button class="nav-btn" data-tab="shorts">⚡ Shorts</button>
+      <button class="nav-btn" data-tab="upload">➕ Upload Video</button>
+    </nav>
+
+    <main>
+      <div class="chips" id="chipsBox">
+        <button class="chip active" data-cat="All">All</button>
+        <button class="chip" data-cat="Music">Music</button>
+        <button class="chip" data-cat="Gaming">Gaming</button>
+        <button class="chip" data-cat="Tech">Tech</button>
+        <button class="chip" data-cat="Nature">Nature</button>
+      </div>
+      <div id="feed" class="grid"></div>
+    </main>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal-bg" id="uploadModal">
+    <form class="modal" id="uploadForm">
+      <h3>নতুন ভিডিও যোগ করুন</h3>
+      <input id="vTitle" required placeholder="ভিডিওর শিরোনাম লিখুন" />
+      <select id="vType">
+        <option value="long">Long Video (3 Min)</option>
+        <option value="short">Short Video (15 Sec)</option>
+      </select>
+      <select id="vCat">
+        <option value="Tech">Tech</option>
+        <option value="Music">Music</option>
+        <option value="Gaming">Gaming</option>
+        <option value="Nature">Nature</option>
+      </select>
+      <input id="vThumb" placeholder="থাম্বনেইল ছবির URL (ঐচ্ছিক)" />
+      <div class="modal-actions">
+        <button type="button" class="btn-gray" id="closeUploadBtn">বাতিল</button>
+        <button type="submit" class="btn-red">সেভ করুন</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const DEMO = [
+      { title: "Big Buck Bunny — 3 Min Demo", type: "long", cat: "Tech", ch: "Blender Studio", thumb: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg" },
+      { title: "Night Lo-Fi Coding Beats", type: "long", cat: "Music", ch: "Desk Radio", thumb: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=60" },
+      { title: "Quick CSS Grid Trick #Short", type: "short", cat: "Tech", ch: "MyTube Shorts", thumb: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=60" },
+      { title: "Forest Rain 15s Clip", type: "short", cat: "Nature", ch: "Nature Loop", thumb: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=600&q=60" }
+    ];
+
+    let currentTab = "home";
+    let currentCat = "All";
+    let currentQuery = "";
+
+    const getVideos = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem("mytube_videos") || "[]");
+        return [...saved, ...DEMO];
+      } catch {
+        return DEMO;
+      }
+    };
+
+    const feed = document.getElementById("feed");
+    const uploadModal = document.getElementById("uploadModal");
+
+    function render() {
+      const list = getVideos().filter(v => {
+        const matchTab = currentTab === "shorts" ? v.type === "short" : v.type !== "short";
+        const matchCat = currentCat === "All" || v.cat === currentCat;
+        const matchQ = !currentQuery || v.title.toLowerCase().includes(currentQuery);
+        return matchTab && matchCat && matchQ;
+      });
+
+      feed.className = currentTab === "shorts" ? "grid shorts" : "grid";
+      if (!list.length) {
+        feed.innerHTML = `<p style="color:#aaa;padding:12px;">কোনো ভিডিও পাওয়া যায়নি।</p>`;
+        return;
+      }
+
+      feed.innerHTML = list.map(v => `
+        <div class="card" onclick="alert('${v.title.replace(/'/g, "\\'")}')">
+          <img class="thumb ${v.type === "short" ? "short" : ""}" src="${v.thumb || "https://via.placeholder.com/480x270/222/fff?text=MyTube"}" alt="" />
+          <div class="meta">
+            <div class="title">${v.title}</div>
+            <div class="sub">${v.ch || "MyTube"} • ${v.cat}</div>
+          </div>
         </div>
+      `).join("");
+    }
 
-        <div class="header-center">
-            <div class="search-box">
-                <input type="text" id="search-input" placeholder="Search" onkeypress="if(event.key==='Enter') handleSearch()">
-                <button onclick="handleSearch()"><i class="fa-solid fa-magnifying-glass"></i></button>
-            </div>
-        </div>
+    document.getElementById("logoBtn").addEventListener("click", () => {
+      currentTab = "home"; currentCat = "All"; currentQuery = "";
+      document.getElementById("searchInput").value = "";
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "home"));
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "All"));
+      render();
+    });
 
-        <div class="header-right">
-            <button class="upload-btn" onclick="openUploadModal()">
-                <i class="fa-solid fa-plus"></i> <span>Create</span>
-            </button>
-            <button class="menu-btn" onclick="alert('No new notifications')"><i class="fa-regular fa-bell"></i></button>
-            <div class="user-avatar" id="header-avatar" onclick="toggleProfileDropdown()">M</div>
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.tab === "upload") {
+          uploadModal.classList.add("open");
+          return;
+        }
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+    });
 
-            <!-- Profile Dropdown -->
-            <div class="profile-dropdown" id="profile-dropdown">
-                <div class="dropdown-header">
-                    <div class="user-avatar" id="dropdown-avatar">M</div>
-                    <div>
-                        <h4 id="dropdown-name" style="font-size: 14px;">MyTube Creator</h4>
-                        <p id="dropdown-handle" style="font-size: 12px; color: #aaa;">@mytube_creator</p>
-                    </div>
-                </div>
-                <a class="dropdown-item" onclick="openProfilePage()"><i class="fa-solid fa-user"></i> Your Channel</a>
-                <a class="dropdown-item" onclick="openUploadModal()"><i class="fa-solid fa-video"></i> Upload Video</a>
-                <a class="dropdown-item" onclick="openChannelSettings()"><i class="fa-solid fa-gear"></i> Channel Settings</a>
-                <div class="divider"></div>
-                <a class="dropdown-item" onclick="resetDemoData()"><i class="fa-solid fa-rotate-left"></i> Reset Demo Data</a>
-            </div>
-        </div>
-    </header>
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        currentCat = chip.dataset.cat;
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        render();
+      });
+    });
 
-    <div class="container">
-        <!-- Sidebar Navigation -->
-        <aside id="sidebar">
-            <a class="nav-link active" id="nav-home" onclick="showHomeView()"><i class="fa-solid fa-house"></i> Home</a>
-            <a class="nav-link" onclick="filterByCategory('Tech')"><i class="fa-solid fa-compass"></i> Explore</a>
-            <a class="nav-link" id="nav-liked" onclick="showLikedVideos()"><i class="fa-regular fa-thumbs-up"></i> Liked Videos</a>
-            <div class="divider"></div>
-            <a class="nav-link" id="nav-profile" onclick="openProfilePage()"><i class="fa-solid fa-user"></i> Your Channel</a>
-            <a class="nav-link" id="nav-history" onclick="showHistoryVideos()"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
-            <a class="nav-link" onclick="openUploadModal()"><i class="fa-solid fa-circle-play"></i> Upload Video</a>
-            <a class="nav-link" onclick="openChannelSettings()"><i class="fa-solid fa-gear"></i> Settings</a>
-        </aside>
+    const doSearch = () => {
+      currentQuery = document.getElementById("searchInput").value.trim().toLowerCase();
+      render();
+    };
+    document.getElementById("searchBtn").addEventListener("click", doSearch);
+    document.getElementById("searchInput").addEventListener("input", doSearch);
 
-        <!-- Main Content -->
-        <main id="main-content">
-            <!-- 1. Home Feed View -->
-            <div id="home-view">
-                <div class="categories" id="category-chips">
-                    <button class="chip active" onclick="filterByCategory('All', this)">All</button>
-                    <button class="chip" onclick="filterByCategory('Music', this)">Music</button>
-                    <button class="chip" onclick="filterByCategory('Gaming', this)">Gaming</button>
-                    <button class="chip" onclick="filterByCategory('Tech', this)">Tech</button>
-                    <button class="chip" onclick="filterByCategory('Nature', this)">Nature</button>
-                </div>
+    document.getElementById("openUploadBtn").addEventListener("click", () => uploadModal.classList.add("open"));
+    document.getElementById("closeUploadBtn").addEventListener("click", () => uploadModal.classList.remove("open"));
+    uploadModal.addEventListener("click", e => { if (e.target === uploadModal) uploadModal.classList.remove("open"); });
 
-                <div class="video-grid" id="video-grid-container"></div>
-            </div>
+    document.getElementById("uploadForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const newVideo = {
+        title: document.getElementById("vTitle").value.trim(),
+        type: document.getElementById("vType").value,
+        cat: document.getElementById("vCat").value,
+        ch: "My Channel",
+        thumb: document.getElementById("vThumb").value.trim()
+      };
+      const saved = JSON.parse(localStorage.getItem("mytube_videos") || "[]");
+      saved.unshift(newVideo);
+      localStorage.setItem("mytube_videos", JSON.stringify(saved));
+      e.target.reset();
+      uploadModal.classList.remove("open");
+      currentTab = newVideo.type === "short" ? "shorts" : "home";
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === currentTab));
+      render();
+    });
 
-            <!-- 2. Watch Video View -->
-            <div id="watch-view" class="watch-page">
-                <div>
-                    <div class="player-wrapper">
-                        <video id="mytube-player" controls autoplay></video>
-                    </div>
-                    <h1 class="watch-title" id="playing-title">Video Title</h1>
-
-                    <div class="watch-actions">
-                        <div class="channel-meta">
-                            <img id="playing-channel-avatar" class="channel-img" src="" alt="Avatar">
-                            <div>
-                                <h4 id="playing-channel-name">Channel Name</h4>
-                                <p id="playing-subscribers" style="font-size: 12px; color: #aaa;">0 Subscribers</p>
-                            </div>
-                            <button class="subscribe-btn" id="subscribe-btn" onclick="toggleSubscribe()">Subscribe</button>
-                        </div>
-                        <div class="action-btns">
-                            <button class="btn-action" id="like-btn" onclick="toggleLike()">
-                                <i class="fa-regular fa-thumbs-up"></i> <span id="like-count">0</span>
-                            </button>
-                            <button class="btn-action" onclick="shareCurrentVideo()">
-                                <i class="fa-solid fa-share"></i> Share
-                            </button>
-                        </div>
+    render();
+  </script>
+</body>
+</html>
